@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No-Q | REVA University Smart Food Court</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            slab: ['Roboto Slab', 'serif'],
+          },
+          colors: {
+            revaOrange: '#F38221',
+            revaOrangeDark: '#D96B0B',
+            revaNavy: '#0F254A',
+            revaBlueLight: '#EFF6FF',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-soft { animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand + REVA University Official Logo -->
+      <div class="flex items-center gap-3 sm:gap-4 cursor-pointer" onclick="switchPortal('student')">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-black text-lg sm:text-xl shadow-md shadow-orange-500/20">
+            No-Q
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-lg sm:text-xl tracking-tight text-revaNavy">No-Q</span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">Smart Food Court</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium hidden xs:block">Skip the Queue • Order Smart</p>
+          </div>
+        </div>
+
+        <div class="h-8 w-px bg-slate-200 hidden md:block"></div>
+
+        <!-- Official REVA University Emblem + Wordmark SVG -->
+        <div class="hidden md:flex items-center gap-2.5" title="REVA University, Bengaluru">
+          <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(50,50) rotate(45) translate(-34,-34)">
+              <rect x="0" y="0" width="12" height="12" fill="#F38221"/>
+              <rect x="18" y="0" width="32" height="12" fill="#F38221"/>
+              <rect x="56" y="0" width="12" height="12" fill="#F38221"/>
+              <rect x="0" y="18" width="12" height="32" fill="#F38221"/>
+              <rect x="18" y="18" width="12" height="12" fill="#F38221"/>
+              <rect x="38" y="18" width="12" height="32" fill="#F38221"/>
+              <rect x="56" y="18" width="12" height="32" fill="#F38221"/>
+              <rect x="18" y="38" width="14" height="12" fill="#F38221"/>
+              <rect x="0" y="56" width="12" height="12" fill="#F38221"/>
+              <rect x="18" y="56" width="32" height="12" fill="#F38221"/>
+              <rect x="56" y="56" width="12" height="12" fill="#F38221"/>
+            </g>
+          </svg>
+          <div class="leading-none">
+            <div class="font-slab font-bold text-[#F38221] text-base tracking-wide">REVA</div>
+            <div class="font-slab text-slate-600 text-[11px] tracking-widest">UNIVERSITY</div>
+            <div class="text-[9px] text-slate-400 text-right mt-0.5">Bengaluru, India</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-slate-100 p-1 rounded-xl flex items-center text-xs sm:text-sm font-semibold">
+          <button id="btn-mode-student" onclick="switchPortal('student')" class="px-3 py-1.5 rounded-lg bg-white text-revaNavy shadow-sm transition">
+            <i class="fa-solid fa-graduation-cap mr-1 text-orange-500"></i> Student
+          </button>
+          <button id="btn-mode-kitchen" onclick="switchPortal('kitchen')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-revaNavy transition">
+            <i class="fa-solid fa-fire-burner mr-1 text-orange-500"></i> Kitchen
+          </button>
+        </div>
+
+        <!-- Cart Button (Student Portal) -->
+        <button id="header-cart-btn" onclick="toggleCartDrawer(true)" class="relative bg-revaNavy hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition shadow-sm">
+          <i class="fa-solid fa-bag-shopping text-orange-400"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cart-badge" class="bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <!-- Student Profile Pill -->
+        <div id="student-user-pill" class="hidden items-center gap-2 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-xl">
+          <div class="text-right hidden lg:block">
+            <p id="nav-student-name" class="text-xs font-bold text-revaNavy leading-tight"></p>
+            <p id="nav-student-usn" class="text-[10px] font-semibold text-orange-600"></p>
+          </div>
+          <button onclick="logoutStudent()" title="Logout Student" class="text-slate-500 hover:text-red-600 text-xs p-1">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- A. STUDENT PORTAL                                         -->
+    <!-- ========================================================= -->
+    <section id="student-portal">
+
+      <!-- 1. STUDENT LOGIN VIEW -->
+      <div id="student-login-view" class="max-w-md mx-auto my-8 bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-revaNavy to-slate-800 p-6 text-white text-center">
+          <div class="inline-flex items-center justify-center bg-white rounded-2xl px-4 py-2.5 mb-4 shadow">
+            <svg class="w-8 h-8 mr-2" viewBox="0 0 100 100" fill="none">
+              <g transform="translate(50,50) rotate(45) translate(-34,-34)">
+                <rect x="0" y="0" width="12" height="12" fill="#F38221"/>
+                <rect x="18" y="0" width="32" height="12" fill="#F38221"/>
+                <rect x="56" y="0" width="12" height="12" fill="#F38221"/>
+                <rect x="0" y="18" width="12" height="32" fill="#F38221"/>
+                <rect x="18" y="18" width="12" height="12" fill="#F38221"/>
+                <rect x="38" y="18" width="12" height="32" fill="#F38221"/>
+                <rect x="56" y="18" width="12" height="32" fill="#F38221"/>
+                <rect x="18" y="38" width="14" height="12" fill="#F38221"/>
+                <rect x="0" y="56" width="12" height="12" fill="#F38221"/>
+                <rect x="18" y="56" width="32" height="12" fill="#F38221"/>
+                <rect x="56" y="56" width="12" height="12" fill="#F38221"/>
+              </g>
+            </svg>
+            <div class="text-left leading-none">
+              <div class="font-slab font-bold text-[#F38221] text-sm">REVA</div>
+              <div class="font-slab text-slate-700 text-[10px] tracking-widest">UNIVERSITY</div>
+            </div>
+          </div>
+          <h1 class="text-2xl font-extrabold">Welcome to <span class="text-orange-400">No-Q</span></h1>
+          <p class="text-xs text-slate-300 mt-1">REVA University Smart Food Court Ordering</p>
+        </div>
+
+        <form onsubmit="handleStudentLogin(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Student Full Name</label>
+            <input id="login-name" type="text" required placeholder="e.g. Aarav Sharma" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">University SRN / USN</label>
+            <input id="login-usn" type="text" required placeholder="e.g. R23EF042" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-sm uppercase" />
+          </div>
+          <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-orange-500/25 transition">
+            Enter Food Court <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+          <div class="pt-2 border-t border-slate-100 text-center">
+            <button type="button" onclick="quickDemoStudent()" class="text-xs font-semibold text-revaNavy hover:text-orange-600 underline">
+              <i class="fa-solid fa-bolt text-orange-500 mr-1"></i> Quick Demo Student Login
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 2. STUDENT DASHBOARD VIEW -->
+      <div id="student-dashboard-view" class="hidden space-y-8">
+
+        <!-- Welcome Hero Banner -->
+        <div class="bg-gradient-to-r from-revaNavy via-slate-900 to-revaNavy rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <span class="inline-block bg-orange-500/20 border border-orange-400/30 text-orange-300 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                <i class="fa-solid fa-location-dot mr-1"></i> REVA Central Food Court • Live Ordering
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">
+                Hey, <span id="hero-student-name" class="text-orange-400">Student</span>! Hungry between lectures?
+              </h2>
+              <p class="text-slate-300 text-sm mt-1">
+                USN: <span id="hero-student-usn" class="font-mono font-semibold text-white"></span> • Order ahead, pay via UPI QR & collect with your token.
+              </p>
+            </div>
+
+            <!-- Global Search Bar -->
+            <div class="w-full md:w-96">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="food-search-input" type="text" oninput="renderMenuSection()" placeholder="Search biryani, dosa, fried rice, juice..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-slate-800 placeholder-slate-400 text-sm font-medium focus:ring-4 focus:ring-orange-500/30 outline-none shadow-md" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE ORDER TRACKING BANNER (Active Orders) -->
+        <div id="active-orders-section" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-revaNavy flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span> Live Order Tracking
+            </h3>
+            <span class="text-xs text-slate-500">Auto-updates in real time</span>
+          </div>
+          <div id="active-orders-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- OUTLET SELECTION -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-xl font-extrabold text-revaNavy">Food Court Outlets</h3>
+              <p class="text-xs text-slate-500">Select an outlet to explore its full menu</p>
+            </div>
+            <button onclick="selectRestaurant('all')" id="btn-all-outlets" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-orange-100 text-orange-700 hover:bg-orange-200 transition">
+              Show All Outlets
+            </button>
+          </div>
+          <div id="restaurants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- MENU BROWSER & CATEGORY FILTERS -->
+        <div id="menu-browser-section" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span id="selected-outlet-badge" class="text-[11px] font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg">All Outlets</span>
+              <h3 id="menu-heading" class="text-xl font-extrabold text-revaNavy mt-1">Explore Today's Menu</h3>
+            </div>
+
+            <!-- Pure Veg Toggle -->
+            <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl self-start">
+              <input id="veg-only-toggle" type="checkbox" onchange="renderMenuSection()" class="w-4 h-4 accent-green-600 rounded" />
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 border-2 border-green-600 flex items-center justify-center rounded-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span>
+                </span>
+                Pure Veg Only
+              </span>
+            </label>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Food Items Grid -->
+          <div id="food-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- PREVIOUS / COMPLETED ORDERS HISTORY -->
+        <div id="past-orders-section" class="hidden space-y-3">
+          <h3 class="text-lg font-extrabold text-revaNavy">Previous Orders</h3>
+          <div id="past-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- B. KITCHEN COUNTER & ADMIN INTERFACE                      -->
+    <!-- ========================================================= -->
+    <section id="kitchen-portal" class="hidden">
+
+      <!-- 1. PIN PROTECTION GATE -->
+      <div id="kitchen-login-view" class="max-w-md mx-auto my-8 bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+        <div class="bg-revaNavy p-6 text-white text-center">
+          <div class="w-14 h-14 rounded-2xl bg-orange-500/20 border border-orange-400/40 text-orange-400 flex items-center justify-center text-2xl mx-auto mb-3">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 class="text-xl font-extrabold">No-Q Kitchen Counter Access</h2>
+          <p class="text-xs text-slate-300 mt-1">Restricted to REVA Food Court Staff & Outlet Managers</p>
+        </div>
+        <form onsubmit="handleKitchenLogin(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Select Outlet Counter</label>
+            <select id="kitchen-outlet-select" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm font-semibold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Staff Security PIN</label>
+            <input id="kitchen-pin-input" type="password" maxlength="6" required placeholder="Enter 4-digit PIN (Demo: 1234)" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-orange-500 outline-none text-sm tracking-widest font-mono" />
+          </div>
+          <button type="submit" class="w-full bg-revaNavy hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl transition shadow-lg">
+            Unlock Kitchen Dashboard <i class="fa-solid fa-unlock-keyhole ml-1 text-orange-400"></i>
+          </button>
+          <p class="text-[11px] text-center text-slate-400">Prototype Demo PIN: <span class="font-mono font-bold text-slate-600">1234</span></p>
+        </form>
+      </div>
+
+      <!-- 2. LIVE KITCHEN COUNTER DASHBOARD -->
+      <div id="kitchen-dashboard-view" class="hidden space-y-6">
+        <!-- Kitchen Top Bar -->
+        <div class="bg-revaNavy text-white rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="bg-green-500/20 text-green-300 border border-green-400/30 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-circle text-[8px] mr-1 animate-pulse"></i> Counter Online
+              </span>
+              <span class="text-xs text-slate-400">No-Q Kitchen Console</span>
+            </div>
+            <h2 id="kitchen-active-name" class="text-2xl font-extrabold mt-1 text-orange-400">Outlet Name</h2>
+            <p id="kitchen-active-upi" class="text-xs text-slate-300 font-mono mt-0.5"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="kitchen-switch-outlet" onchange="switchKitchenOutlet(this.value)" class="bg-slate-800 border border-slate-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl outline-none"></select>
+            <button onclick="openAddRestaurantModal()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+              <i class="fa-solid fa-plus mr-1"></i> Add Outlet
+            </button>
+            <button onclick="openOutletSettingsModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-700 transition">
+              <i class="fa-solid fa-qrcode mr-1 text-orange-400"></i> UPI & Menu Config
+            </button>
+            <button onclick="logoutKitchen()" class="bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+              <i class="fa-solid fa-lock mr-1"></i> Lock
+            </button>
+          </div>
+        </div>
+
+        <!-- Kitchen Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Pending Payment Verify</p>
+            <p id="stat-pending-pay" class="text-2xl font-black text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">In Preparation</p>
+            <p id="stat-preparing" class="text-2xl font-black text-orange-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Ready for Pickup</p>
+            <p id="stat-ready" class="text-2xl font-black text-green-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Today's Verified Sales</p>
+            <p id="stat-revenue" class="text-2xl font-black text-revaNavy mt-1">₹0</p>
+          </div>
+        </div>
+
+        <!-- Live Incoming Orders Queue -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-extrabold text-revaNavy">Incoming Orders & Token Queue</h3>
+            <span class="text-xs text-slate-500">Verify UPI payments before starting prep</span>
+          </div>
+          <div id="kitchen-orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER SHOPPING CART DRAWER                           -->
+  <!-- ========================================================= -->
+  <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 bg-revaNavy text-white flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-extrabold flex items-center gap-2">
+          <i class="fa-solid fa-bag-shopping text-orange-400"></i> Your Food Cart
+        </h3>
+        <p id="cart-restaurant-label" class="text-xs text-orange-300 font-semibold mt-0.5">No outlet selected</p>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div id="cart-footer" class="p-5 border-t border-slate-200 bg-slate-50 space-y-3 hidden">
+      <div class="flex justify-between text-sm text-slate-600">
+        <span>Item Subtotal</span>
+        <span id="cart-subtotal" class="font-bold text-slate-800">₹0</span>
+      </div>
+      <div class="flex justify-between text-xs text-slate-500">
+        <span>No-Q Campus Convenience Fee</span>
+        <span class="font-semibold text-green-600">FREE (₹0)</span>
+      </div>
+      <div class="flex justify-between text-base font-black text-revaNavy pt-2 border-t border-slate-200">
+        <span>Total Payable</span>
+        <span id="cart-total">₹0</span>
+      </div>
+      <button onclick="openCheckoutModal()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-orange-500/25 transition">
+        Proceed to UPI QR Payment <i class="fa-solid fa-qrcode ml-1"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- DYNAMIC UPI QR CHECKOUT MODAL                             -->
+  <!-- ========================================================= -->
+  <div id="checkout-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100">
+      <div class="bg-gradient-to-r from-revaNavy to-slate-800 p-5 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-orange-400">No-Q Secure UPI Checkout</span>
+          <h3 id="checkout-restaurant-name" class="text-lg font-extrabold">Restaurant Name</h3>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-center">
+        <!-- Student & Ref Info -->
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3 text-left flex items-center justify-between text-xs">
+          <div>
+            <p class="text-slate-500">Ordering Student</p>
+            <p id="checkout-student-info" class="font-bold text-revaNavy"></p>
+          </div>
+          <div class="text-right">
+            <p class="text-slate-500">Payment Ref</p>
+            <p id="checkout-ref-id" class="font-mono font-bold text-orange-600"></p>
+          </div>
+        </div>
+
+        <!-- Amount Display -->
+        <div>
+          <p class="text-xs font-semibold text-slate-500">Scan with GPay, PhonePe, Paytm or any UPI App</p>
+          <p id="checkout-amount-display" class="text-3xl font-black text-revaNavy mt-1">₹0</p>
+          <p id="checkout-upi-id-label" class="text-xs font-mono text-slate-500 mt-0.5"></p>
+        </div>
+
+        <!-- Dynamic QR Container -->
+        <div class="flex justify-center">
+          <div class="p-3 bg-white border-2 border-orange-500 rounded-2xl shadow-inner inline-block">
+            <div id="dynamic-qr-box" class="w-44 h-44 flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <!-- Payment Status Banner -->
+        <div id="checkout-status-box" class="text-xs font-semibold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+          Status: <span class="font-bold">Awaiting UPI Scan & Payment</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2 pt-1">
+          <button id="btn-submit-payment-claim" onclick="submitPaymentForVerification()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-md transition">
+            I Have Completed UPI Payment
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="simulateWebhookPaid()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl transition">
+              <i class="fa-solid fa-bolt mr-1"></i> Demo: Instant Paid
+            </button>
+            <button type="button" onclick="simulatePaymentFailed()" class="bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 text-xs font-bold py-2.5 rounded-xl border border-slate-200 transition">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Test Fail / Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ORDER TOKEN CONFIRMATION RECEIPT MODAL                    -->
+  <!-- ========================================================= -->
+  <div id="token-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100">
+      <div class="bg-gradient-to-br from-green-600 to-emerald-700 p-6 text-white text-center">
+        <div class="w-14 h-14 rounded-full bg-white text-green-600 flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 class="text-xl font-black tracking-tight">ORDER PLACED SUCCESSFULLY!</h3>
+        <p id="token-modal-subtext" class="text-xs text-green-100 mt-1">Show this digital token at the counter when ready</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Giant Token Box -->
+        <div class="bg-orange-50 border-2 border-dashed border-orange-400 rounded-2xl p-4 text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-orange-600">Your Pickup Token Number</p>
+          <p id="receipt-token-number" class="text-5xl font-black text-revaNavy my-1">#101</p>
+          <span id="receipt-payment-badge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-800">
+            Payment Status: Paid
+          </span>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="space-y-2 text-sm border-t border-b border-slate-100 py-3">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Order ID</span>
+            <span id="receipt-order-id" class="font-mono font-bold text-slate-800"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Restaurant</span>
+            <span id="receipt-restaurant" class="font-bold text-revaNavy"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Student</span>
+            <span id="receipt-student" class="font-semibold text-slate-800"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Total Amount</span>
+            <span id="receipt-amount" class="font-black text-orange-600"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Estimated Waiting Time</span>
+            <span id="receipt-eta" class="font-bold text-revaNavy">15 Minutes</span>
+          </div>
+        </div>
+
+        <button onclick="closeTokenModal()" class="w-full bg-revaNavy hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl transition">
+          Track Live Order Status
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SINGLE-RESTAURANT CART CONFLICT MODAL                     -->
+  <!-- ========================================================= -->
+  <div id="conflict-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-store-slash"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-revaNavy">Replace Cart Items?</h3>
+      <p id="conflict-message" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="closeConflictModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+          Keep Current Cart
+        </button>
+        <button onclick="confirmReplaceCart()" class="py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">
+          Clear & Add New
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ADD NEW RESTAURANT MODAL (ADMIN / KITCHEN)                -->
+  <!-- ========================================================= -->
+  <div id="add-outlet-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-revaNavy">Add New Food Court Outlet</h3>
+        <button onclick="closeAddRestaurantModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddNewRestaurant(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Outlet Name</label>
+          <input id="new-rest-name" type="text" required placeholder="e.g. Campus Chaat & Juice" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Cuisine / Category</label>
+          <input id="new-rest-category" type="text" required placeholder="e.g. Snacks, Beverages & Desserts" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-orange-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Merchant UPI ID</label>
+            <input id="new-rest-upi" type="text" required placeholder="outlet@okicici" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Avg Prep Time (mins)</label>
+            <input id="new-rest-prep" type="number" required value="12" min="3" max="60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-orange-500" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddRestaurantModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white">Save Outlet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OUTLET UPI & MENU CONFIG MODAL (KITCHEN)                  -->
+  <!-- ========================================================= -->
+  <div id="outlet-config-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-revaNavy">Outlet UPI & Menu Settings</h3>
+        <button onclick="closeOutletSettingsModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Configurable Merchant UPI ID</label>
+          <div class="flex gap-2">
+            <input id="config-upi-input" type="text" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-xs" />
+            <button onclick="saveOutletUpiConfig()" class="bg-revaNavy text-white px-4 py-2 rounded-xl text-xs font-bold">Update UPI</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Upload Custom Static QR Image (Optional)</label>
+          <input type="file" accept="image/*" onchange="handleCustomQrUpload(event)" class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+          <p class="text-[11px] text-slate-400 mt-1">If uploaded, students will see your uploaded QR alongside dynamic amount details.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-revaNavy mb-2">Quick Add Menu Item</h4>
+          <form onsubmit="handleAddMenuItem(event)" class="grid grid-cols-2 gap-2.5">
+            <input id="item-name-input" type="text" required placeholder="Food Item Name" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            <input id="item-price-input" type="number" required placeholder="Price (₹)" min="5" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            <select id="item-cat-input" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              <option>Breakfast</option>
+              <option>Snacks</option>
+              <option>Biryani and Rice</option>
+              <option>Fried Rice</option>
+              <option>Noodles</option>
+              <option>Starters</option>
+              <option>Beverages</option>
+              <option>Desserts</option>
+            </select>
+            <select id="item-veg-input" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              <option value="true">Pure Veg</option>
+              <option value="false">Non-Veg</option>
+            </select>
+            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl text-xs py-2">
+              + Add to Menu
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-black text-revaNavy">No-Q</span>
+        <span>•</span>
+        <span>REVA University Smart Food Court Ordering System</span>
+      </div>
+      <p>Built for Campus Dining • Bengaluru, India</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT ENGINE                             -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEYS = {
+      RESTAURANTS: 'noq_reva_restaurants_v1',
+      ORDERS: 'noq_reva_orders_v1',
+      TOKEN_COUNTER: 'noq_reva_token_counter_v1',
+      STUDENT_SESSION: 'noq_reva_student_v1',
+      CART: 'noq_reva_cart_v1'
+    };
+
+    const DEFAULT_RESTAURANTS = [
+      {
+        id: 'biryani-studio',
+        name: 'The Biryani Studio',
+        category: 'Biryani and Rice • Starters • Kebabs',
+        upiId: 'biryanistudio.reva@okaxis',
+        customQrDataUrl: null,
+        isOpen: true,
+        prepTime: 15,
+        image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+        menu: [
+          { id: 'bs-1', name: 'Hyderabadi Chicken Dum Biryani', price: 160, category: 'Biryani and Rice', veg: false, desc: 'Aromatic basmati rice slow-cooked with spiced chicken, served with mirchi ka salan & raita.' },
+          { id: 'bs-2', name: 'Paneer Tikka Dum Biryani', price: 150, category: 'Biryani and Rice', veg: true, desc: 'Char-grilled marinated paneer cubes layered with saffron basmati rice.' },
+          { id: 'bs-3', name: 'Egg Masala Biryani', price: 130, category: 'Biryani and Rice', veg: false, desc: 'Two spiced masala boiled eggs layered in flavorful dum biryani rice.' },
+          { id: 'bs-4', name: 'Chicken Kebab (6 Pcs)', price: 140, category: 'Starters', veg: false, desc: 'Crispy deep-fried spicy Bengaluru-style chicken kebabs.' },
+          { id: 'bs-5', name: 'Gobi Manchurian Dry', price: 100, category: 'Starters', veg: true, desc: 'Crispy cauliflower florets tossed in tangy Indo-Chinese garlic sauce.' },
+          { id: 'bs-6', name: 'Chicken Schezwan Fried Rice', price: 140, category: 'Fried Rice', veg: false, desc: 'Wok-tossed basmati rice with shredded chicken and fiery Schezwan sauce.' },
+          { id: 'bs-7', name: 'Mint Lime Cooler', price: 45, category: 'Beverages', veg: true, desc: 'Refreshing fresh lime soda with crushed garden mint.' },
+          { id: 'bs-8', name: 'Double Ka Meetha', price: 65, category: 'Desserts', veg: true, desc: 'Traditional Hyderabadi bread pudding soaked in saffron cardamom milk.' }
+        ]
+      },
+      {
+        id: 'taamara-veg',
+        name: 'Taamara – Pure Veg',
+        category: 'Breakfast • South Indian • Chinese • Juices',
+        upiId: 'taamara.reva@okicici',
+        customQrDataUrl: null,
+        isOpen: true,
+        prepTime: 10,
+        image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80',
+        menu: [
+          { id: 'tm-1', name: 'Masala Dosa', price: 65, category: 'Breakfast', veg: true, desc: 'Crispy golden roasted dosa stuffed with spiced potato palya, chutney & sambar.' },
+          { id: 'tm-2', name: 'Ghee Pudi Idli (2 Pcs)', price: 55, category: 'Breakfast', veg: true, desc: 'Steamed fluffy idlis tossed in aromatic roasted chutney pudi and pure ghee.' },
+          { id: 'tm-3', name: 'Paneer Fried Rice', price: 120, category: 'Fried Rice', veg: true, desc: 'Wok-tossed rice with diced cottage cheese, crisp veggies & soy seasoning.' },
+          { id: 'tm-4', name: 'Veg Hakka Noodles', price: 110, category: 'Noodles', veg: true, desc: 'Street-style stir-fried noodles loaded with julienned vegetables.' },
+          { id: 'tm-5', name: 'Veg Samosa (2 Pcs)', price: 35, category: 'Snacks', veg: true, desc: 'Crisp flaky pastry filled with spiced potatoes and green peas.' },
+          { id: 'tm-6', name: 'Paneer Butter Masala & 2 Kulcha', price: 145, category: 'Biryani and Rice', veg: true, desc: 'Rich creamy tomato paneer gravy served with soft butter kulchas.' },
+          { id: 'tm-7', name: 'Fresh Watermelon Juice', price: 50, category: 'Beverages', veg: true, desc: 'Chilled freshly pressed watermelon juice with zero added preservatives.' },
+          { id: 'tm-8', name: 'Gulab Jamun (2 Pcs)', price: 45, category: 'Desserts', veg: true, desc: 'Warm khoya dumplings soaked in rose-cardamom sugar syrup.' }
+        ]
+      }
+    ];
+
+    // STATE
+    let restaurants = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESTAURANTS)) || DEFAULT_RESTAURANTS;
+    let orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || [];
+    let currentStudent = JSON.parse(localStorage.getItem(STORAGE_KEYS.STUDENT_SESSION)) || null;
+    let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || { restaurantId: null, items: [] };
+
+    let selectedRestaurantFilter = 'all';
+    let selectedCategoryFilter = 'All';
+    let pendingConflictAction = null;
+    let activeCheckoutSession = null;
+    let activeKitchenOutletId = restaurants[0]?.id || 'biryani-studio';
+    let isKitchenAuthenticated = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.RESTAURANTS, JSON.stringify(restaurants));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+    }
+
+    function getNextTokenNumber() {
+      let current = parseInt(localStorage.getItem(STORAGE_KEYS.TOKEN_COUNTER) || '100', 10);
+      current += 1;
+      localStorage.setItem(STORAGE_KEYS.TOKEN_COUNTER, String(current));
+      return current;
+    }
+
+    // PORTAL SWITCHING
+    function switchPortal(mode) {
+      const studentSec = document.getElementById('student-portal');
+      const kitchenSec = document.getElementById('kitchen-portal');
+      const btnStudent = document.getElementById('btn-mode-student');
+      const btnKitchen = document.getElementById('btn-mode-kitchen');
+      const cartBtn = document.getElementById('header-cart-btn');
+
+      if (mode === 'student') {
+        studentSec.classList.remove('hidden');
+        kitchenSec.classList.add('hidden');
+        btnStudent.className = 'px-3 py-1.5 rounded-lg bg-white text-revaNavy shadow-sm transition';
+        btnKitchen.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-revaNavy transition';
+        cartBtn.classList.remove('hidden');
+        renderStudentPortal();
+      } else {
+        studentSec.classList.add('hidden');
+        kitchenSec.classList.remove('hidden');
+        btnKitchen.className = 'px-3 py-1.5 rounded-lg bg-white text-revaNavy shadow-sm transition';
+        btnStudent.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-revaNavy transition';
+        cartBtn.classList.add('hidden');
+        populateKitchenOutletDropdowns();
+        renderKitchenPortal();
+      }
+    }
+
+    // STUDENT AUTH
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('login-name').value.trim();
+      const usn = document.getElementById('login-usn').value.trim().toUpperCase();
+      if (!name || !usn) return;
+      currentStudent = { name, usn };
+      localStorage.setItem(STORAGE_KEYS.STUDENT_SESSION, JSON.stringify(currentStudent));
+      renderStudentPortal();
+    }
+
+    function quickDemoStudent() {
+      currentStudent = { name: 'Rohan Kulkarni', usn: 'R23CS108' };
+      localStorage.setItem(STORAGE_KEYS.STUDENT_SESSION, JSON.stringify(currentStudent));
+      renderStudentPortal();
+    }
+
+    function logoutStudent() {
+      currentStudent = null;
+      localStorage.removeItem(STORAGE_KEYS.STUDENT_SESSION);
+      renderStudentPortal();
+    }
+
+    function renderStudentPortal() {
+      const loginView = document.getElementById('student-login-view');
+      const dashView = document.getElementById('student-dashboard-view');
+      const userPill = document.getElementById('student-user-pill');
+
+      if (!currentStudent) {
+        loginView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        userPill.classList.add('hidden');
+        userPill.classList.remove('flex');
+        return;
+      }
+
+      loginView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+      userPill.classList.remove('hidden');
+      userPill.classList.add('flex');
+
+      document.getElementById('nav-student-name').textContent = currentStudent.name;
+      document.getElementById('nav-student-usn').textContent = currentStudent.usn;
+      document.getElementById('hero-student-name').textContent = currentStudent.name.split(' ')[0];
+      document.getElementById('hero-student-usn').textContent = currentStudent.usn;
+
+      renderRestaurantsGrid();
+      renderCategoryPills();
+      renderMenuSection();
+      renderStudentOrders();
+      updateCartUI();
+    }
+
+    // RESTAURANTS & MENU
+    function renderRestaurantsGrid() {
+      const grid = document.getElementById('restaurants-grid');
+      grid.innerHTML = restaurants.map(rest => {
+        const isSelected = selectedRestaurantFilter === rest.id;
+        return `
+          <div onclick="selectRestaurant('${rest.id}')" class="cursor-pointer group bg-white rounded-3xl overflow-hidden border-2 transition-all duration-200 ${isSelected ? 'border-orange-500 shadow-lg shadow-orange-500/10' : 'border-slate-100 hover:border-orange-300 shadow-sm'}">
+            <div class="h-40 overflow-hidden relative">
+              <img src="${rest.image}" alt="${rest.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-transparent to-transparent"></div>
+              <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full ${rest.isOpen ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}">
+                ${rest.isOpen ? 'OPEN NOW' : 'CLOSED'}
+              </span>
+              <div class="absolute bottom-3 left-4 right-4 text-white">
+                <h4 class="font-extrabold text-lg leading-tight">${rest.name}</h4>
+                <p class="text-xs text-slate-200 truncate">${rest.category}</p>
+              </div>
+            </div>
+            <div class="p-4 flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-600">
+                <i class="fa-regular fa-clock text-orange-500 mr-1"></i> ~${rest.prepTime} mins prep
+              </span>
+              <span class="font-bold text-orange-600 group-hover:translate-x-0.5 transition">
+                View Menu (${rest.menu.length}) <i class="fa-solid fa-chevron-right ml-0.5"></i>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectRestaurant(restId) {
+      selectedRestaurantFilter = restId;
+      selectedCategoryFilter = 'All';
+      renderRestaurantsGrid();
+      renderCategoryPills();
+      renderMenuSection();
+      if (restId !== 'all') {
+        document.getElementById('menu-browser-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderCategoryPills() {
+      const categories = ['All', 'Breakfast', 'Snacks', 'Biryani and Rice', 'Fried Rice', 'Noodles', 'Starters', 'Beverages', 'Desserts'];
+      const container = document.getElementById('category-pills');
+      container.innerHTML = categories.map(cat => {
+        const active = selectedCategoryFilter === cat;
+        return `
+          <button onclick="setCategoryFilter('${cat}')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-revaNavy text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-orange-50 hover:text-orange-600'}">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategoryFilter(cat) {
+      selectedCategoryFilter = cat;
+      renderCategoryPills();
+      renderMenuSection();
+    }
+
+    function renderMenuSection() {
+      const query = (document.getElementById('food-search-input')?.value || '').toLowerCase().trim();
+      const vegOnly = document.getElementById('veg-only-toggle')?.checked || false;
+
+      const targetRest = restaurants.find(r => r.id === selectedRestaurantFilter);
+      document.getElementById('selected-outlet-badge').textContent = targetRest ? targetRest.name : 'All Food Court Outlets';
+      document.getElementById('menu-heading').textContent = targetRest ? `${targetRest.name} — Menu` : "Explore Today's Full Menu";
+
+      let items = [];
+      restaurants.forEach(rest => {
+        if (selectedRestaurantFilter !== 'all' && rest.id !== selectedRestaurantFilter) return;
+        rest.menu.forEach(item => {
+          items.push({ ...item, restaurantId: rest.id, restaurantName: rest.name, isOpen: rest.isOpen });
+        });
+      });
+
+      items = items.filter(item => {
+        if (vegOnly && !item.veg) return false;
+        if (selectedCategoryFilter !== 'All' && item.category !== selectedCategoryFilter) return false;
+        if (query && !item.name.toLowerCase().includes(query) && !item.category.toLowerCase().includes(query) && !item.restaurantName.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('food-items-grid');
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 text-slate-400">
+            <i class="fa-solid fa-utensils text-3xl mb-2"></i>
+            <p class="text-sm font-semibold">No dishes match your filter right now.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const inCart = cart.items.find(c => c.id === item.id);
+        return `
+          <div class="border border-slate-200/90 rounded-2xl p-4 flex flex-col justify-between hover:border-orange-300 hover:shadow-md transition bg-white">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 border-2 ${item.veg ? 'border-green-600' : 'border-red-600'} flex items-center justify-center rounded-xs shrink-0">
+                    <span class="w-2 h-2 rounded-full ${item.veg ? 'bg-green-600' : 'bg-red-600'}"></span>
+                  </span>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase">${item.category}</span>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-revaNavy">${item.restaurantName}</span>
+              </div>
+              <h4 class="font-extrabold text-base text-slate-800 mt-2">${item.name}</h4>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${item.desc || ''}</p>
+            </div>
+
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+              <span class="text-lg font-black text-revaNavy">₹${item.price}</span>
+              ${inCart ? `
+                <div class="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-xl px-2 py-1">
+                  <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-orange-600 font-bold shadow-xs">-</button>
+                  <span class="text-xs font-extrabold w-5 text-center">${inCart.qty}</span>
+                  <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-orange-500 text-white font-bold">+</button>
+                </div>
+              ` : `
+                <button onclick="addToCart('${item.restaurantId}', '${item.id}')" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition">
+                  + Add
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // CART LOGIC (SINGLE-RESTAURANT GUARD)
+    function addToCart(restaurantId, itemId) {
+      const rest = restaurants.find(r => r.id === restaurantId);
+      const item = rest?.menu.find(m => m.id === itemId);
+      if (!rest || !item) return;
+
+      if (cart.restaurantId && cart.restaurantId !== restaurantId && cart.items.length > 0) {
+        const currentRest = restaurants.find(r => r.id === cart.restaurantId);
+        pendingConflictAction = { restaurantId, item };
+        document.getElementById('conflict-message').textContent =
+          `Your cart currently contains items from "${currentRest?.name || 'another outlet'}". You can only order from one outlet per token. Clear cart and add "${item.name}" from "${rest.name}"?`;
+        document.getElementById('conflict-modal').classList.remove('hidden');
+        document.getElementById('conflict-modal').classList.add('flex');
+        return;
+      }
+
+      cart.restaurantId = restaurantId;
+      const existing = cart.items.find(i => i.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.items.push({ id: item.id, name: item.name, price: item.price, veg: item.veg, qty: 1 });
+      }
+      saveState();
+      updateCartUI();
+      renderMenuSection();
+    }
+
+    function confirmReplaceCart() {
+      if (!pendingConflictAction) return;
+      const { restaurantId, item } = pendingConflictAction;
+      cart = {
+        restaurantId,
+        items: [{ id: item.id, name: item.name, price: item.price, veg: item.veg, qty: 1 }]
+      };
+      pendingConflictAction = null;
+      closeConflictModal();
+      saveState();
+      updateCartUI();
+      renderMenuSection();
+    }
+
+    function closeConflictModal() {
+      document.getElementById('conflict-modal').classList.add('hidden');
+      document.getElementById('conflict-modal').classList.remove('flex');
+    }
+
+    function updateCartQty(itemId, delta) {
+      const idx = cart.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      cart.items[idx].qty += delta;
+      if (cart.items[idx].qty <= 0) {
+        cart.items.splice(idx, 1);
+      }
+      if (cart.items.length === 0) {
+        cart.restaurantId = null;
+      }
+      saveState();
+      updateCartUI();
+      renderMenuSection();
+    }
+
+    function updateCartUI() {
+      const totalCount = cart.items.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById('cart-badge').textContent = totalCount;
+
+      const rest = restaurants.find(r => r.id === cart.restaurantId);
+      document.getElementById('cart-restaurant-label').textContent = rest ? `Outlet: ${rest.name}` : 'No outlet selected';
+
+      const container = document.getElementById('cart-items-container');
+      const footer = document.getElementById('cart-footer');
+
+      if (cart.items.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 text-slate-400">
+            <i class="fa-solid fa-basket-shopping text-4xl mb-3 text-slate-300"></i>
+            <p class="font-bold text-sm text-slate-600">Your cart is empty</p>
+            <p class="text-xs mt-1">Add delicious dishes from any outlet to get started.</p>
+          </div>
+        `;
+        footer.classList.add('hidden');
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      const subtotal = cart.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById('cart-subtotal').textContent = `₹${subtotal}`;
+      document.getElementById('cart-total').textContent = `₹${subtotal}`;
+
+      container.innerHTML = cart.items.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+          <div>
+            <p class="font-bold text-sm text-slate-800">${item.name}</p>
+            <p class="text-xs text-slate-500">₹${item.price} × ${item.qty} = <span class="font-bold text-revaNavy">₹${item.price * item.qty}</span></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-700">-</button>
+            <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-orange-500 text-white font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cart-drawer');
+      const backdrop = document.getElementById('cart-drawer-backdrop');
+      if (open) {
+        updateCartUI();
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    // UPI QR CHECKOUT & IDEMPOTENT ORDER CREATION
+    function openCheckoutModal() {
+      if (!currentStudent || cart.items.length === 0) return;
+      const rest = restaurants.find(r => r.id === cart.restaurantId);
+      if (!rest) return;
+
+      toggleCartDrawer(false);
+
+      const totalAmount = cart.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const paymentRef = 'NOQ' + Date.now().toString().slice(-7);
+
+      activeCheckoutSession = {
+        idempotencyKey: paymentRef,
+        paymentRef,
+        submitted: false,
+        restaurant: rest,
+        totalAmount,
+        items: JSON.parse(JSON.stringify(cart.items)),
+        student: { ...currentStudent }
+      };
+
+      document.getElementById('checkout-restaurant-name').textContent = rest.name;
+      document.getElementById('checkout-student-info').textContent = `${currentStudent.name} (${currentStudent.usn})`;
+      document.getElementById('checkout-ref-id').textContent = paymentRef;
+      document.getElementById('checkout-amount-display').textContent = `₹${totalAmount}`;
+      document.getElementById('checkout-upi-id-label').textContent = `UPI ID: ${rest.upiId}`;
+
+      const statusBox = document.getElementById('checkout-status-box');
+      statusBox.className = 'text-xs font-semibold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200';
+      statusBox.innerHTML = 'Status: <span class="font-bold">Pending — Scan QR to Pay</span>';
+
+      const qrBox = document.getElementById('dynamic-qr-box');
+      qrBox.innerHTML = '';
+
+      if (rest.customQrDataUrl) {
+        qrBox.innerHTML = `<img src="${rest.customQrDataUrl}" alt="Merchant QR" class="w-40 h-40 object-contain" />`;
+      } else {
+        const upiUri = `upi://pay?pa=${encodeURIComponent(rest.upiId)}&pn=${encodeURIComponent(rest.name)}&am=${totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent('NoQ-' + paymentRef)}`;
+        new QRCode(qrBox, {
+          text: upiUri,
+          width: 164,
+          height: 164,
+          colorDark: '#0F254A',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      document.getElementById('checkout-modal').classList.remove('hidden');
+      document.getElementById('checkout-modal').classList.add('flex');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('flex');
+    }
+
+    function simulatePaymentFailed() {
+      const statusBox = document.getElementById('checkout-status-box');
+      statusBox.className = 'text-xs font-semibold px-3 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200';
+      statusBox.innerHTML = 'Payment Status: <span class="font-bold">Failed</span> — Please retry scanning the QR code.';
+    }
+
+    function submitPaymentForVerification() {
+      finalizeOrderCreation('Pending Verification', 'Awaiting Payment Verification');
+    }
+
+    function simulateWebhookPaid() {
+      finalizeOrderCreation('Paid', 'Preparing');
+    }
+
+    function finalizeOrderCreation(paymentStatus, orderStatus) {
+      if (!activeCheckoutSession || activeCheckoutSession.submitted) return;
+      activeCheckoutSession.submitted = true;
+
+      const tokenNumber = getNextTokenNumber();
+      const newOrder = {
+        orderId: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        tokenNumber,
+        paymentRef: activeCheckoutSession.paymentRef,
+        studentName: activeCheckoutSession.student.name,
+        studentUsn: activeCheckoutSession.student.usn,
+        restaurantId: activeCheckoutSession.restaurant.id,
+        restaurantName: activeCheckoutSession.restaurant.name,
+        items: activeCheckoutSession.items,
+        totalAmount: activeCheckoutSession.totalAmount,
+        paymentStatus,
+        orderStatus,
+        etaMinutes: activeCheckoutSession.restaurant.prepTime,
+        placedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      orders.unshift(newOrder);
+      cart = { restaurantId: null, items: [] };
+      saveState();
+
+      closeCheckoutModal();
+      updateCartUI();
+      renderMenuSection();
+      renderStudentOrders();
+      showTokenReceiptModal(newOrder);
+    }
+
+    function showTokenReceiptModal(order) {
+      document.getElementById('receipt-token-number').textContent = `#${order.tokenNumber}`;
+      document.getElementById('receipt-order-id').textContent = order.orderId;
+      document.getElementById('receipt-restaurant').textContent = order.restaurantName;
+      document.getElementById('receipt-student').textContent = `${order.studentName} (${order.studentUsn})`;
+      document.getElementById('receipt-amount').textContent = `₹${order.totalAmount}`;
+      document.getElementById('receipt-eta').textContent = `${order.etaMinutes} Minutes`;
+
+      const badge = document.getElementById('receipt-payment-badge');
+      if (order.paymentStatus === 'Paid') {
+        badge.className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-800';
+        badge.textContent = 'Payment Status: Paid';
+        document.getElementById('token-modal-subtext').textContent = 'Kitchen has received your paid order!';
+      } else {
+        badge.className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        badge.textContent = 'Payment Status: Pending Kitchen Verification';
+        document.getElementById('token-modal-subtext').textContent = 'Sent to kitchen counter for UPI confirmation';
+      }
+
+      document.getElementById('token-modal').classList.remove('hidden');
+      document.getElementById('token-modal').classList.add('flex');
+    }
+
+    function closeTokenModal() {
+      document.getElementById('token-modal').classList.add('hidden');
+      document.getElementById('token-modal').classList.remove('flex');
+    }
+
+    // STUDENT LIVE ORDER TRACKER
+    function renderStudentOrders() {
+      if (!currentStudent) return;
+      const myOrders = orders.filter(o => o.studentUsn === currentStudent.usn);
+      const active = myOrders.filter(o => o.orderStatus !== 'Picked Up');
+      const past = myOrders.filter(o => o.orderStatus === 'Picked Up');
+
+      const activeSec = document.getElementById('active-orders-section');
+      const activeGrid = document.getElementById('active-orders-grid');
+
+      if (active.length === 0) {
+        activeSec.classList.add('hidden');
+      } else {
+        activeSec.classList.remove('hidden');
+        activeGrid.innerHTML = active.map(o => {
+          const isReady = o.orderStatus === 'Ready for Pickup';
+          return `
+            <div class="bg-white rounded-2xl p-4 border-2 ${isReady ? 'border-green-500 shadow-md shadow-green-500/10' : 'border-orange-200'} flex items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isReady ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'}">
+                    ${o.orderStatus}
+                  </span>
+                  <span class="text-[11px] text-slate-400">${o.placedAt}</span>
+                </div>
+                <h4 class="font-extrabold text-revaNavy mt-1">${o.restaurantName}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">${o.items.map(i => `${i.qty}× ${i.name}`).join(', ')}</p>
+                <p class="text-xs font-semibold text-slate-600 mt-1">Total: ₹${o.totalAmount} • ETA: ${o.etaMinutes} mins</p>
+              </div>
+              <div class="text-center bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 shrink-0">
+                <p class="text-[10px] font-bold uppercase text-slate-400">Token</p>
+                <p class="text-2xl font-black text-orange-600">#${o.tokenNumber}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const pastSec = document.getElementById('past-orders-section');
+      const pastList = document.getElementById('past-orders-list');
+      if (past.length === 0) {
+        pastSec.classList.add('hidden');
+      } else {
+        pastSec.classList.remove('hidden');
+        pastList.innerHTML = past.map(o => `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-400">Token #${o.tokenNumber} • ${o.placedAt}</p>
+              <p class="font-bold text-sm text-revaNavy">${o.restaurantName}</p>
+              <p class="text-xs text-slate-500">${o.items.map(i => `${i.qty}× ${i.name}`).join(', ')}</p>
+            </div>
+            <span class="font-black text-sm text-slate-700">₹${o.totalAmount}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // KITCHEN COUNTER PORTAL
+    function populateKitchenOutletDropdowns() {
+      const optionsHtml = restaurants.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+      document.getElementById('kitchen-outlet-select').innerHTML = optionsHtml;
+      document.getElementById('kitchen-switch-outlet').innerHTML = optionsHtml;
+      document.getElementById('kitchen-switch-outlet').value = activeKitchenOutletId;
+    }
+
+    function handleKitchenLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('kitchen-pin-input').value.trim();
+      if (pin !== '1234') {
+        alert('Invalid Kitchen Security PIN. Use 1234 for demo access.');
+        return;
+      }
+      activeKitchenOutletId = document.getElementById('kitchen-outlet-select').value;
+      isKitchenAuthenticated = true;
+      document.getElementById('kitchen-pin-input').value = '';
+      renderKitchenPortal();
+    }
+
+    function logoutKitchen() {
+      isKitchenAuthenticated = false;
+      renderKitchenPortal();
+    }
+
+    function switchKitchenOutlet(outletId) {
+      activeKitchenOutletId = outletId;
+      renderKitchenPortal();
+    }
+
+    function renderKitchenPortal() {
+      const loginView = document.getElementById('kitchen-login-view');
+      const dashView = document.getElementById('kitchen-dashboard-view');
+
+      if (!isKitchenAuthenticated) {
+        loginView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        return;
+      }
+
+      loginView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+
+      const rest = restaurants.find(r => r.id === activeKitchenOutletId) || restaurants[0];
+      activeKitchenOutletId = rest.id;
+      document.getElementById('kitchen-switch-outlet').value = rest.id;
+      document.getElementById('kitchen-active-name').textContent = rest.name;
+      document.getElementById('kitchen-active-upi').textContent = `Merchant UPI: ${rest.upiId} • Default Prep: ${rest.prepTime} mins`;
+
+      const outletOrders = orders.filter(o => o.restaurantId === rest.id);
+      const pendingPayCount = outletOrders.filter(o => o.paymentStatus !== 'Paid').length;
+      const prepCount = outletOrders.filter(o => o.orderStatus === 'Preparing').length;
+      const readyCount = outletOrders.filter(o => o.orderStatus === 'Ready for Pickup').length;
+      const paidSales = outletOrders.filter(o => o.paymentStatus === 'Paid').reduce((s, o) => s + o.totalAmount, 0);
+
+      document.getElementById('stat-pending-pay').textContent = pendingPayCount;
+      document.getElementById('stat-preparing').textContent = prepCount;
+      document.getElementById('stat-ready').textContent = readyCount;
+      document.getElementById('stat-revenue').textContent = `₹${paidSales}`;
+
+      const grid = document.getElementById('kitchen-orders-grid');
+      if (outletOrders.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200 text-slate-400">
+            <i class="fa-solid fa-bell-concierge text-4xl mb-3"></i>
+            <p class="font-bold text-slate-600">No incoming orders for ${rest.name} yet</p>
+            <p class="text-xs mt-1">New student orders and tokens will appear here live.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = outletOrders.map(o => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-2xl font-black text-revaNavy">Token #${o.tokenNumber}</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${o.paymentStatus === 'Paid' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
+                ${o.paymentStatus}
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-slate-500 mt-1">${o.studentName} (${o.studentUsn}) • ${o.placedAt}</p>
+            <p class="text-[11px] font-mono text-slate-400">Ref: ${o.paymentRef}</p>
+
+            <div class="my-3 py-2.5 border-t border-b border-slate-100 space-y-1">
+              ${o.items.map(i => `
+                <div class="flex justify-between text-xs font-semibold">
+                  <span>${i.qty} × ${i.name}</span>
+                  <span>₹${i.price * i.qty}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-revaNavy">Total: ₹${o.totalAmount}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-500">ETA:</span>
+                <input type="number" value="${o.etaMinutes}" min="1" max="90" onchange="updateOrderEta('${o.orderId}', this.value)" class="w-12 px-1.5 py-0.5 border border-slate-200 rounded text-center font-bold" />
+                <span>m</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            ${o.paymentStatus !== 'Paid' ? `
+              <button onclick="verifyOrderPayment('${o.orderId}')" class="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2.5 rounded-xl transition">
+                <i class="fa-solid fa-check-double mr-1"></i> Verify UPI Payment & Start Prep
+              </button>
+            ` : `
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="updateOrderStatus('${o.orderId}', 'Ready for Pickup')" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2 rounded-xl transition">
+                  Mark Ready
+                </button>
+                <button onclick="updateOrderStatus('${o.orderId}', 'Picked Up')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-xl transition">
+                  Picked Up
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function verifyOrderPayment(orderId) {
+      const order = orders.find(o => o.orderId === orderId);
+      if (!order) return;
+      order.paymentStatus = 'Paid';
+      order.orderStatus = 'Preparing';
+      saveState();
+      renderKitchenPortal();
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const order = orders.find(o => o.orderId === orderId);
+      if (!order) return;
+      order.orderStatus = status;
+      saveState();
+      renderKitchenPortal();
+    }
+
+    function updateOrderEta(orderId, mins) {
+      const order = orders.find(o => o.orderId === orderId);
+      if (!order) return;
+      order.etaMinutes = parseInt(mins, 10) || 10;
+      saveState();
+    }
+
+    // ADMIN: ADD OUTLET & CONFIG
+    function openAddRestaurantModal() {
+      document.getElementById('add-outlet-modal').classList.remove('hidden');
+      document.getElementById('add-outlet-modal').classList.add('flex');
+    }
+    function closeAddRestaurantModal() {
+      document.getElementById('add-outlet-modal').classList.add('hidden');
+      document.getElementById('add-outlet-modal').classList.remove('flex');
+    }
+
+    function handleAddNewRestaurant(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-rest-name').value.trim();
+      const category = document.getElementById('new-rest-category').value.trim();
+      const upiId = document.getElementById('new-rest-upi').value.trim();
+      const prepTime = parseInt(document.getElementById('new-rest-prep').value, 10) || 12;
+
+      const newRest = {
+        id: 'outlet-' + Date.now(),
+        name,
+        category,
+        upiId,
+        customQrDataUrl: null,
+        isOpen: true,
+        prepTime,
+        image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
+        menu: [
+          { id: 'm-' + Date.now(), name: 'Chef Special Combo', price: 99, category: 'Snacks', veg: true, desc: 'Freshly prepared campus favorite.' }
+        ]
+      };
+
+      restaurants.push(newRest);
+      activeKitchenOutletId = newRest.id;
+      saveState();
+      populateKitchenOutletDropdowns();
+      closeAddRestaurantModal();
+      renderKitchenPortal();
+    }
+
+    function openOutletSettingsModal() {
+      const rest = restaurants.find(r => r.id === activeKitchenOutletId);
+      if (!rest) return;
+      document.getElementById('config-upi-input').value = rest.upiId;
+      document.getElementById('outlet-config-modal').classList.remove('hidden');
+      document.getElementById('outlet-config-modal').classList.add('flex');
+    }
+
+    function closeOutletSettingsModal() {
+      document.getElementById('outlet-config-modal').classList.add('hidden');
+      document.getElementById('outlet-config-modal').classList.remove('flex');
+    }
+
+    function saveOutletUpiConfig() {
+      const rest = restaurants.find(r => r.id === activeKitchenOutletId);
+      const val = document.getElementById('config-upi-input').value.trim();
+      if (rest && val) {
+        rest.upiId = val;
+        saveState();
+        renderKitchenPortal();
+        alert('Merchant UPI ID updated!');
+      }
+    }
+
+    function handleCustomQrUpload(e) {
+      const file = e.target.files[0];
+      const rest = restaurants.find(r => r.id === activeKitchenOutletId);
+      if (!file || !rest) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        rest.customQrDataUrl = evt.target.result;
+        saveState();
+        alert('Custom static QR image saved for ' + rest.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddMenuItem(e) {
+      e.preventDefault();
+      const rest = restaurants.find(r => r.id === activeKitchenOutletId);
+      if (!rest) return;
+      const name = document.getElementById('item-name-input').value.trim();
+      const price = parseInt(document.getElementById('item-price-input').value, 10);
+      const category = document.getElementById('item-cat-input').value;
+      const veg = document.getElementById('item-veg-input').value === 'true';
+
+      rest.menu.push({
+        id: 'item-' + Date.now(),
+        name,
+        price,
+        category,
+        veg,
+        desc: 'Freshly prepared at ' + rest.name
+      });
+      saveState();
+      e.target.reset();
+      alert(`Added "${name}" to ${rest.name}!`);
+    }
+
+    // REAL-TIME CROSS-TAB SYNC
+    window.addEventListener('storage', (e) => {
+      if (Object.values(STORAGE_KEYS).includes(e.key)) {
+        restaurants = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESTAURANTS)) || DEFAULT_RESTAURANTS;
+        orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || [];
+        cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || { restaurantId: null, items: [] };
+        renderStudentPortal();
+        renderKitchenPortal();
+      }
+    });
+
+    // INITIALIZE
+    renderStudentPortal();
+  </script>
+</body>
+</html>
